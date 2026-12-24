@@ -7,20 +7,34 @@
   const shuffle = (arr) => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const sample = (a, n) => shuffle(a).slice(0, n);
   const range = (n) => [...Array(n).keys()];
-  const wordRe = (w) => new RegExp(`\\b${w}\\b`, "i");
+  const wordRe = (w) => {
+    const base = String(w || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const stem = base.endsWith("e")
+      ? base.slice(0, -1) + "(?:e|ed|es|ing)?"
+      : base + "(?:s|es|ed|ing)?";
+    return new RegExp(`\\b${stem}\\b`, "i");
+  };
   const scrollTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
 
-  // Распаковка всех 500 слов (RU + UZ + EN definition)
+  // Распаковка всех 500 слов B2+/C1 (RU + UZ + EN definition)
+  const VOCAB_VERSION = window.VOCAB_VERSION || "2.0-b2c1";
   const W = window.LEVELS.map((L) =>
     L.words.map((a) => ({
-      w: a[0],
-      t: a[1],
-      ru: a[2],
-      syn: a[3],
-      ex: a[4],
-      e: a[5],
-      uz: a[7] || a[2],
-      def: a[8] || a[3],
+      id: a.id,
+      level: a.level,
+      cefr: a.cefr || "B2",
+      w: a.w,
+      slug: a.slug || a.w.toLowerCase().replace(/[^a-z0-9-]/g, ""),
+      pos: a.pos || "",
+      t: a.t || "",
+      ru: a.ru,
+      uz: a.uz || a.ru,
+      def: a.def || a.syn,
+      syn: a.syn || (a.synonyms && a.synonyms[0]) || "",
+      synonyms: Array.isArray(a.synonyms) ? a.synonyms : (a.syn ? [a.syn] : []),
+      ex: a.ex,
+      imageQuery: a.imageQuery || "",
+      audioFile: a.audioFile || `${(a.slug || a.w).toLowerCase()}.mp3`,
     }))
   );
   const TOTAL = W.length;
@@ -32,6 +46,7 @@
   const USER_PREFIX = "winter_words_user_";
 
   const DEF = {
+    vocabVersion: VOCAB_VERSION,
     name: "Snow Learner",
     avatar: "preset:penguin",
     lang: "ru",
@@ -75,13 +90,21 @@
   function loadUserProgress(username) {
     try {
       const raw = JSON.parse(localStorage.getItem(USER_PREFIX + username) || "{}");
-      return {
+      const safeCompleted = Array.isArray(raw.completed)
+        ? [...new Set(raw.completed.map(Number).filter((n) => Number.isInteger(n) && n >= 0 && n < TOTAL))]
+        : [];
+      const migrated = {
         ...DEF,
         ...raw,
-        completed: Array.isArray(raw.completed) ? raw.completed : [],
+        completed: safeCompleted,
+        vocabVersion: VOCAB_VERSION,
       };
+      if (raw.vocabVersion !== VOCAB_VERSION) {
+        try { localStorage.setItem(USER_PREFIX + username, JSON.stringify(migrated)); } catch {}
+      }
+      return migrated;
     } catch {
-      return { ...DEF, completed: [] };
+      return { ...DEF, completed: [], vocabVersion: VOCAB_VERSION };
     }
   }
 
@@ -516,16 +539,23 @@
     ({ learn: phLearn, match: phMatch, spell: phSpell, context: phContext, translate: phTranslate, speak: phSpeak, reviewIntro: phReviewIntro, result: phResult })[session.phase](st, opts);
   }
 
+  const metaBadge = (w) => {
+    const cls = w.cefr === "C1" ? "cefr-badge c1" : "cefr-badge";
+    const label = w.pos ? `${w.cefr} · ${w.pos}` : w.cefr;
+    return `<span class="${cls}">${esc(label)}</span>${w.t ? `<span>${esc(w.t)}</span>` : ""}`;
+  };
+
   // Этап 0 — карточки
   function phLearn(st, opts = {}) {
     const T = tr();
     const n = session.queue.length, i = session.idx, w = cur();
+    const synList = (w.synonyms && w.synonyms.length ? w.synonyms : [w.syn]).filter(Boolean).join(", ");
     st.innerHTML = `<div class="stage glass">
       ${Art.scene(w, { tag: esc(session.review ? T.tagReview : T.tagWordN(i + 1)) })}
       <div class="word-row"><h2 class="word-big">${esc(w.w)}</h2><button class="icon-btn" id="sayWord" title="${esc(T.listenTitle)}">🔊</button></div>
-      <div class="ipa">${esc(w.t)}</div>
+      <div class="ipa">${metaBadge(w)}</div>
       <div class="ru">${esc(meaning(w))}</div>
-      <div class="syn">${esc(T.synonymLabel)}: <b>${esc(w.syn)}</b></div>
+      <div class="syn">${esc(T.synonymLabel)}: <b>${esc(synList)}</b></div>
       <div class="example"><span>${highlight(w.ex, w.w)}</span></div>
       <div class="actions">
         ${i > 0 ? `<button class="btn ghost" id="prev">${esc(T.prevBtn)}</button>` : ""}
@@ -731,7 +761,7 @@
     optionStage(st, {
       title: T.trTitle,
       sub: T.trSub,
-      bodyHTML: `${Art.scene(w, { small: true })}<div class="word-row"><h2 class="word-big">${esc(w.w)}</h2><button class="icon-btn" id="sayW">🔊</button></div><div class="ipa">${esc(w.t)}</div>`,
+      bodyHTML: `${Art.scene(w, { small: true })}<div class="word-row"><h2 class="word-big">${esc(w.w)}</h2><button class="icon-btn" id="sayW">🔊</button></div><div class="ipa">${metaBadge(w)}</div>`,
       opts: session.cache[key].map((q) => ({ q, text: meaning(words()[q]) })),
       correctQ: qi,
       label: T.progWord,
@@ -757,7 +787,7 @@
       <p class="stage-sub">${esc(T.speakSub)}</p>
       ${Art.scene(w, { small: true })}
       <div class="word-row"><h2 class="word-big">${esc(w.w)}</h2></div>
-      <div class="ipa">${esc(w.t)} · ${esc(meaning(w))}</div>
+      <div class="ipa">${metaBadge(w)} <span>· ${esc(meaning(w))}</span></div>
       <div class="actions" style="margin-top:4px">
         <button class="btn ghost small" id="ref">${esc(T.listenRef)}</button>
         <button class="btn ghost small" id="refSlow">${esc(T.listenSlow)}</button>
@@ -800,29 +830,25 @@
     function evaluate(transcript, conf, alts) {
       const T2 = tr();
       const list = Array.isArray(alts) && alts.length ? alts : [{ transcript, confidence: conf }];
-      const best = list.find((a) => Speech.matches(a.transcript, w.w)) || { transcript, confidence: conf };
-      const match = Speech.matches(best.transcript, w.w);
-      const bestConf = typeof best.confidence === "number" ? best.confidence : conf;
-      const confKnown = typeof bestConf === "number" && bestConf > 0;
-      const confOk = !confKnown || bestConf >= 0.85;
-      const pct = confKnown ? Math.round(bestConf * 100) + "%" : T2.confUnknown;
+      const res = Speech.scorePronunciation(w.w, list);
+      const shownHeard = res.bestHeard || transcript || "…";
       sp.attempts++;
-      if (match && confOk) {
+      if (res.passed) {
         sp.ok = true;
         mic.classList.add("ok");
         mic.textContent = "✅";
         label.textContent = T2.micDone;
         heard.className = "heard ok";
-        heard.innerHTML = T2.speakPerfect(esc(best.transcript), esc(pct));
+        heard.innerHTML = T2.speakPerfect(esc(shownHeard), res.scorePct);
         next.disabled = false;
         next.focus();
       } else {
         sp.fails++;
         if (sp.fails >= 2) addError(qi);
         heard.className = "heard bad";
-        heard.innerHTML = match
-          ? T2.speakLowConf(esc(best.transcript), esc(pct))
-          : T2.speakMismatch(esc(transcript || "…"));
+        heard.innerHTML = res.scorePct >= 60
+          ? T2.speakLowConf(esc(shownHeard), res.scorePct)
+          : T2.speakMismatch(esc(shownHeard), res.scorePct);
         setTimeout(() => Speech.say(w.w, { rate: 0.8 }), 350);
       }
       updAtt();
@@ -837,6 +863,12 @@
       heard.className = "";
       heard.innerHTML = "";
       Speech.listen({
+        onInterim: (txt) => {
+          if (!sp.ok && listening) {
+            heard.className = "heard info";
+            heard.textContent = `“${txt}…”`;
+          }
+        },
         onResult: evaluate,
         onError: (err) => {
           const T2 = tr();
@@ -916,34 +948,19 @@
   }
 
   // ---------- Мини-тесты: синонимы ----------
-  const SYN_GROUPS = [
-    ["crucial", "mandatory", "compulsory"],
-    ["substantial", "profound", "spacious"],
-    ["enhance", "bolster", "upgrade", "facilitate"],
-    ["mitigate", "alleviate", "mitigation"],
-    ["exacerbate", "undermine", "detrimental", "hazardous", "toxic"],
-    ["obsolete", "outdated"],
-    ["ubiquitous", "prevalent"],
-    ["plummet", "depreciation", "recession"],
-    ["soar", "surge", "inflation"],
-    ["scrutinize", "analyze", "empirical", "analytical"],
-    ["meticulous", "diligent", "accurate"],
-    ["viable", "feasible", "pragmatic"],
-    ["prohibit", "deter", "sanction", "penalty"],
-    ["deplete", "deficit", "deficiency"],
-    ["replenish", "surplus"],
-    ["arid", "barren", "drought"],
-    ["curriculum", "syllabus", "pedagogy"],
-    ["altitude", "elevation"],
-    ["sustainable", "renewable", "biodegradable", "organic"],
-    ["contaminate", "pollutant", "smog"],
-    ["malfunction", "glitch"],
-    ["validate", "corroborate", "evidence"],
-    ["deduce", "extrapolate", "hypothesis"],
-    ["affluent", "lucrative"],
-    ["impoverished", "austerity", "bankruptcy"],
-  ];
-  const sameGroup = (a, b) => SYN_GROUPS.some((g) => g.includes(a) && g.includes(b));
+  const wordSynMap = new Map(
+    W.flat().map((w) => [
+      w.w.toLowerCase(),
+      new Set([w.w.toLowerCase(), ...(w.synonyms || []).map((s) => s.toLowerCase())]),
+    ])
+  );
+  const sameGroup = (a, b) => {
+    const sa = wordSynMap.get(String(a || "").toLowerCase());
+    const sb = wordSynMap.get(String(b || "").toLowerCase());
+    if (!sa || !sb) return false;
+    for (const x of sa) if (sb.has(x)) return true;
+    return false;
+  };
 
   function buildSynGame() {
     const learned = S.completed.flatMap((li) =>
@@ -978,9 +995,7 @@
       <h3 class="stage-title">${esc(T.synTitle)}</h3>
       <p class="stage-sub">${esc(T.synSub)}</p>
       <div class="syn-intro-list">
-        <div class="syn-example">very important → <span>crucial</span></div>
-        <div class="syn-example">very large → <span>substantial</span></div>
-        <div class="syn-example">make better → <span>enhance</span></div>
+        ${window.SYN_BASE.slice(0, 3).map(([q, a]) => `<div class="syn-example">${esc(q)} → <span>${esc(a)}</span></div>`).join("")}
       </div>
       <p class="hint">${esc(learnedCount ? T.synHintLearned(learnedCount) : T.synHintNone)}<br>
         ${T.synRules(S.synBest)}</p>

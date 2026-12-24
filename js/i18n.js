@@ -111,7 +111,7 @@
 
       // Speak
       speakTitle: (rev) => `🎙️ ${rev ? "Повтор" : "Тест 4"} — American Speaking Challenge`,
-      speakSub: "Произнеси слово с американским акцентом (en-US). Нужно точное совпадение и уверенность ≥ 85%.",
+      speakSub: "Произнеси слово с американским акцентом (en-US). Учитываются все варианты распознавания и точность произношения.",
       listenRef: "🔊 Послушать эталон",
       listenSlow: "🐢 Медленно",
       micAria: "Сказать слово",
@@ -120,11 +120,11 @@
       micListening: "Слушаю… говори!",
       micRetry: "Нажми и попробуй ещё раз",
       skipMic: "Пропустить (микрофон недоступен)",
-      confUnknown: "не сообщена браузером",
+      confUnknown: "—",
       attemptsText: (a, bad) => `Попыток: ${a}${bad ? " · слово добавлено в работу над ошибками" : ""}`,
-      speakPerfect: (tr, pct) => `🎉 Идеально! Услышано: «${tr}» · уверенность ${pct}`,
-      speakLowConf: (tr, pct) => `Услышано: «${tr}», но уверенность ${pct} &lt; 85%. Произнеси чётче — попробуй ещё раз.<br><small>▶ Слушай американский образец…</small>`,
-      speakMismatch: (tr) => `Услышано: «${tr}» — попробуй ещё раз.<br><small>▶ Слушай американский образец…</small>`,
+      speakPerfect: (tr, pct) => `🎉 Отлично! Услышано: «${tr}» · совпадение ${pct}%`,
+      speakLowConf: (tr, pct) => `Услышано: «${tr}» · совпадение ${pct}%. Произнеси чуть чётче — попробуй ещё раз.<br><small>▶ Слушай американский образец…</small>`,
+      speakMismatch: (tr, pct) => `Услышано: «${tr}» · совпадение ${pct}% — попробуй ещё раз.<br><small>▶ Слушай американский образец…</small>`,
       srToastUnsupported: "Распознавание речи недоступно в этом браузере",
       srErrors: {
         "no-speech": "🤫 Ничего не услышано. Нажми на микрофон и скажи слово громче и чётче.",
@@ -304,7 +304,7 @@
 
       // Speak
       speakTitle: (rev) => `🎙️ ${rev ? "Takrorlash" : "4-test"} — American Speaking Challenge`,
-      speakSub: "So'zni amerika talaffuzida (en-US) ayting. Aniq moslik va ishonchlilik ≥ 85% kerak.",
+      speakSub: "So'zni amerika talaffuzida (en-US) ayting. Barcha aniqlash variantlari va o'xshashlik foizi hisobga olinadi.",
       listenRef: "🔊 Namunani tinglash",
       listenSlow: "🐢 Sekin",
       micAria: "So'zni aytish",
@@ -313,11 +313,11 @@
       micListening: "Eshityapman… gapiring!",
       micRetry: "Bosing va qayta urinib ko'ring",
       skipMic: "O'tkazib yuborish (mikrofon mavjud emas)",
-      confUnknown: "brauzer xabar bermadi",
+      confUnknown: "—",
       attemptsText: (a, bad) => `Urinishlar: ${a}${bad ? " · so'z xatolar ustida ishlashga qo'shildi" : ""}`,
-      speakPerfect: (tr, pct) => `🎉 Mukammal! Eshitildi: «${tr}» · aniqlik ${pct}`,
-      speakLowConf: (tr, pct) => `Eshitildi: «${tr}», lekin aniqlik ${pct} &lt; 85%. Aniqroq talaffuz qilib qayta urining.<br><small>▶ Namuna ijro etilmoqda…</small>`,
-      speakMismatch: (tr) => `Eshitildi: «${tr}» — qayta urinib ko'ring.<br><small>▶ Namuna ijro etilmoqda…</small>`,
+      speakPerfect: (tr, pct) => `🎉 Ajoyib! Eshitildi: «${tr}» · o'xshashlik ${pct}%`,
+      speakLowConf: (tr, pct) => `Eshitildi: «${tr}» · o'xshashlik ${pct}%. Aniqroq talaffuz qilib qayta urining.<br><small>▶ Namuna ijro etilmoqda…</small>`,
+      speakMismatch: (tr, pct) => `Eshitildi: «${tr}» · o'xshashlik ${pct}% — qayta urinib ko'ring.<br><small>▶ Namuna ijro etilmoqda…</small>`,
       srToastUnsupported: "Ushbu brauzerda ovozni aniqlash qo'llab-quvvatlanmaydi",
       srErrors: {
         "no-speech": "🤫 Ovoz eshitilmadi. Mikrofonni bosib, so'zni balandroq va aniqroq ayting.",
@@ -497,7 +497,7 @@
 
       // Speak
       speakTitle: (rev) => `🎙️ ${rev ? "Review" : "Test 4"} — American Speaking Challenge`,
-      speakSub: "Pronounce the word with an American accent (en-US). Exact match and ≥ 85% confidence required.",
+      speakSub: "Pronounce the word with an American accent (en-US). Scored across all alternatives with smart phonetic matching.",
       listenRef: "🔊 Listen to model",
       listenSlow: "🐢 Slow",
       micAria: "Speak word",
@@ -506,11 +506,11 @@
       micListening: "Listening… speak now!",
       micRetry: "Tap and try again",
       skipMic: "Skip (microphone unavailable)",
-      confUnknown: "not reported by browser",
+      confUnknown: "—",
       attemptsText: (a, bad) => `Attempts: ${a}${bad ? " · word added to mistake review" : ""}`,
-      speakPerfect: (tr, pct) => `🎉 Perfect! Heard: "${tr}" · confidence ${pct}`,
-      speakLowConf: (tr, pct) => `Heard: "${tr}", but confidence ${pct} &lt; 85%. Speak more clearly — try again.<br><small>▶ Playing model audio…</small>`,
-      speakMismatch: (tr) => `Heard: "${tr}" — try again.<br><small>▶ Playing model audio…</small>`,
+      speakPerfect: (tr, pct) => `🎉 Great job! Heard: "${tr}" · score ${pct}%`,
+      speakLowConf: (tr, pct) => `Heard: "${tr}" · score ${pct}%. Try speaking a bit more clearly.<br><small>▶ Playing model audio…</small>`,
+      speakMismatch: (tr, pct) => `Heard: "${tr}" · score ${pct}% — try again.<br><small>▶ Playing model audio…</small>`,
       srToastUnsupported: "Speech recognition is not supported in this browser",
       srErrors: {
         "no-speech": "🤫 Nothing heard. Tap the microphone and say the word clearly.",

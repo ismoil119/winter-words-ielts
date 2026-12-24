@@ -59,7 +59,7 @@
 
   function scene(wordObj, opts = {}) {
     const p = PALETTES[hash(wordObj.w) % PALETTES.length];
-    const slug = String(wordObj.w || "").toLowerCase();
+    const slug = String(wordObj.slug || wordObj.w || "").toLowerCase().replace(/[^a-z0-9-]/g, "");
     const src = location.protocol === "file:" ? `public/images/${slug}.jpg` : `/images/${slug}.jpg`;
     return `<div class="scene ${opts.small ? "small" : ""}" style="--c1:${p[0]};--c2:${p[1]}">
       ${sceneSVG(wordObj.w)}
@@ -71,7 +71,7 @@
           <polyline points="45,19 43,26 50,28"/><polyline points="19,45 21,38 14,36"/>
         </svg>
       </div>
-      <img class="scene-img" src="${src}" alt="Иллюстрация" onload="this.classList.add('loaded');this.parentElement.classList.add('has-img')" onerror="this.remove();this.parentElement.classList.add('no-img')" />
+      <img class="scene-img" src="${src}" alt="${String(wordObj.w || "illustration").replace(/"/g, "&quot;")}" onload="this.classList.add('loaded');this.parentElement.classList.add('has-img')" onerror="this.remove();this.parentElement.classList.add('no-img')" />
       ${opts.tag ? `<div class="scene-tag">${opts.tag}</div>` : ""}
     </div>`;
   }

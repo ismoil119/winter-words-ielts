@@ -237,7 +237,9 @@ main { position: relative; z-index: 1; width: min(1180px, calc(100% - 16px)); ma
 /* Learn card */
 .word-row { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
 .word-big { font-size: clamp(1.75rem, 6vw, 2.75rem); font-weight: 900; letter-spacing: .01em; margin: 0; text-shadow: 0 0 24px rgba(124,200,255,.5); word-break: break-word; text-align: center; }
-.ipa { text-align: center; color: var(--ice); font-size: 1.05rem; margin: 4px 0 10px; font-family: "Segoe UI", "Lucida Sans Unicode", sans-serif; }
+.ipa { text-align: center; color: var(--ice); font-size: 1.02rem; margin: 4px 0 10px; font-family: "Segoe UI", "Lucida Sans Unicode", sans-serif; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.cefr-badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: .74rem; font-weight: 900; letter-spacing: .04em; background: rgba(124,200,255,.18); border: 1px solid rgba(124,200,255,.45); color: var(--ice); font-family: "Nunito", system-ui, sans-serif; }
+.cefr-badge.c1 { background: rgba(255,213,107,.16); border-color: rgba(255,213,107,.45); color: var(--gold); }
 .ru { text-align: center; font-size: clamp(1.1rem, 3.6vw, 1.35rem); font-weight: 800; margin-bottom: 8px; line-height: 1.35; }
 .syn { text-align: center; color: var(--muted); margin-bottom: 14px; font-size: .95rem; }
 .syn b { color: var(--ice2); }

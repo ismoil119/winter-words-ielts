@@ -2,6 +2,9 @@
 .env.*
 !.env.example
 .vercel/
+.backup_old_words/
+data_import/
+image_review_report.csv
 node_modules/
 .DS_Store
 Thumbs.db
